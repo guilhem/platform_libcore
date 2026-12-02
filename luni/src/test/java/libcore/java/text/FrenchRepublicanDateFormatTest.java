@@ -82,6 +82,28 @@ public class FrenchRepublicanDateFormatTest extends TestCase {
         assertEquals(middle, format.parse("11 frimaire an 235"));
     }
 
+    public void testParseAfterTimeZoneChangeAtRangeStart() throws Exception {
+        DateFormat format = DateFormat.getDateInstance(DateFormat.LONG, REPUBLICAN);
+        format.setLenient(false);
+        Date epoch = Date.from(Instant.parse("1792-09-22T00:00:00Z"));
+        Date modern = Date.from(Instant.parse("2026-12-02T01:00:00Z"));
+
+        format.setTimeZone(TimeZone.getTimeZone("UTC"));
+        assertEquals("1 vendémiaire an 1", format.format(epoch));
+        format.setTimeZone(TimeZone.getTimeZone("GMT-01:00"));
+        assertEquals(modern, format.parse("11 frimaire an 235"));
+
+        format.setTimeZone(TimeZone.getTimeZone("UTC"));
+        assertEquals("1 vendémiaire an 1", format.format(epoch));
+        format.setTimeZone(TimeZone.getTimeZone("GMT-01:00"));
+        try {
+            format.parse("6 sans-culottide an 2");
+            fail("A common year has five complementary days");
+        } catch (ParseException expected) {
+        }
+        assertEquals(modern, format.parse("11 frimaire an 235"));
+    }
+
     public void testCustomZone() throws Exception {
         SimpleDateFormat format = (SimpleDateFormat) DateFormat.getDateTimeInstance(
                 DateFormat.LONG, DateFormat.SHORT, REPUBLICAN);

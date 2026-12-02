@@ -1765,16 +1765,8 @@ public class SimpleDateFormat extends DateFormat {
         // Make sure the timezone associated with this dateformat instance (set via
         // {@code setTimeZone} isn't change as a side-effect of parsing a date.
         final TimeZone tz = getTimeZone();
-        boolean bounded = calendar instanceof java.util.FrenchRepublicanDateFormatCalendar;
-        long previousTime = bounded ? calendar.getTimeInMillis() : 0;
         try {
-            Date result = parseInternal(text, pos);
-            if (bounded && result == null) {
-                // A failed parse may leave invalid fields in the calendar. Month name lookup
-                // validates those fields before the next parse can supply a replacement date.
-                calendar.setTimeInMillis(previousTime);
-            }
-            return result;
+            return parseInternal(text, pos);
         } finally {
             setTimeZone(tz);
         }

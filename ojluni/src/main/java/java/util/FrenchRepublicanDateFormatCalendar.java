@@ -196,7 +196,6 @@ public final class FrenchRepublicanDateFormatCalendar extends Calendar {
         if (!checkDisplayNameParams(field, style, ALL_STYLES, NARROW_FORMAT, loc, NAME_FIELDS)) {
             return null;
         }
-        complete();
         return CalendarDataUtility.retrieveFieldValueNames(getCalendarType(), field, style, loc);
     }
 

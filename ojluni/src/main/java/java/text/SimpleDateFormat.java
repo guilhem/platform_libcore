@@ -643,6 +643,9 @@ public class SimpleDateFormat extends DateFormat {
      */
     SimpleDateFormat(int timeStyle, int dateStyle, Locale locale) {
         this(getDateTimeFormat(timeStyle, dateStyle, locale), locale);
+        if (dateStyle >= 0 && "frrev".equals(locale.getUnicodeLocaleType("ca"))) {
+            calendar = new java.util.FrenchRepublicanDateFormatCalendar(calendar.getTimeZone(), locale);
+        }
     }
 
     private static String getDateTimeFormat(int timeStyle, int dateStyle, Locale locale) {

@@ -54,8 +54,9 @@ public class SimpleDateFormatData {
     private SimpleDateFormatData(Locale locale) {
         this.locale = locale;
         this.usesAsciiSpace = isBug266731719Locale(locale);
-        // libcore's java.text supports Gregorian calendar only.
-        ExtendedCalendar calendar = ICU.getExtendedCalendar(locale, "gregorian");
+        boolean frenchRepublican = "frrev".equals(locale.getUnicodeLocaleType("ca"));
+        ExtendedCalendar calendar = ICU.getExtendedCalendar(locale,
+                frenchRepublican ? "frrev" : "gregorian");
 
         String tmpFullTimeFormat = getDateTimePattern(calendar,
                 android.icu.text.DateFormat.NONE, android.icu.text.DateFormat.FULL);
@@ -83,8 +84,10 @@ public class SimpleDateFormatData {
                 android.icu.text.DateFormat.LONG, android.icu.text.DateFormat.NONE);
         mediumDateFormat = getDateTimePattern(calendar,
                 android.icu.text.DateFormat.MEDIUM, android.icu.text.DateFormat.NONE);
-        shortDateFormat = getDateTimePattern(calendar,
+        String shortDate = getDateTimePattern(calendar,
                 android.icu.text.DateFormat.SHORT, android.icu.text.DateFormat.NONE);
+        // Its narrow era is the abbreviated era. Java interprets five Gs as a wide era.
+        shortDateFormat = frenchRepublican ? shortDate.replace("GGGGG", "G") : shortDate;
     }
 
     /**

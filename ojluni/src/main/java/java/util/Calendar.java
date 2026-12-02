@@ -1475,7 +1475,7 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
                 zone = defaultTimeZone(locale);
             }
             if (type == null) {
-                type = locale.getUnicodeLocaleType("ca");
+                type = getLocaleCalendarType(locale);
             }
             if (type == null) {
                 // BEGIN Android-changed: don't switch to buddhist calendar based on locale.
@@ -1552,6 +1552,14 @@ public abstract class Calendar implements Serializable, Cloneable, Comparable<Ca
             }
 
             return cal;
+        }
+
+        // A locale may select a calendar supported by ICU but not by java.util.Calendar.
+        // Leave explicit requests to setCalendarType(), which validates them separately.
+        private static String getLocaleCalendarType(Locale locale) {
+            String type = locale.getUnicodeLocaleType("ca");
+            return "iso8601".equals(type) || Calendar.getAvailableCalendarTypes().contains(type)
+                    ? type : null;
         }
 
         private void allocateFields() {
